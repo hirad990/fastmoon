@@ -23,13 +23,14 @@ $allowedOrigins = $config['app']['allowed_origins'] ?? [];
 if ($origin !== '' && in_array($origin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
     header('Vary: Origin');
-    header('Access-Control-Allow-Credentials: false');
 }
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 600');
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
-    http_response_code(204);
+    // Reply with an explicit empty 200 response for browser CORS preflights.
+    http_response_code(200);
+    header('Content-Length: 0');
     exit;
 }
 
