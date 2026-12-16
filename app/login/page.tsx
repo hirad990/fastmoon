@@ -29,8 +29,7 @@ export default function LoginPage() {
       if (!active) return;
       setActiveUser(current);
       setSetupAvailable(Boolean(status.first_admin_available));
-      const requestedSetup = new URLSearchParams(window.location.search).get("mode") === "setup";
-      setMode(status.first_admin_available || requestedSetup ? "setup" : "login");
+      setMode(status.first_admin_available ? "setup" : "login");
     }).finally(() => {
       if (active) setCheckingSession(false);
     });
