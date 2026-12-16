@@ -41,7 +41,7 @@ function SubmissionReviewCard({
     setMessage("");
     try {
       const result = await apiRequest<{ score: number; max_score: number; status: string }>(
-        \`/submissions/\${submission.id}/grade\`,
+        `/submissions/${submission.id}/grade`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -67,7 +67,7 @@ function SubmissionReviewCard({
       <div className="submission-review-head">
         <div>
           <strong>{submission.full_name}</strong>
-          <small>{new Date(submission.submitted_at).toLocaleString("fa-IR")}{submission.phone ? \` · \${submission.phone}\` : ""}</small>
+          <small>{new Date(submission.submitted_at).toLocaleString("fa-IR")}{submission.phone ? ` · ${submission.phone}` : ""}</small>
         </div>
         <div className="submission-score">
           <strong>{submission.score} / {submission.max_score}</strong>
@@ -239,7 +239,7 @@ export default function DashboardPage() {
     if (!token) return;
     setError("");
     try {
-      await apiRequest(\`/exams/\${id}/publish\`, { method: "POST" }, token);
+      await apiRequest(`/exams/${id}/publish`, { method: "POST" }, token);
       await loadExams(token);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "انتشار آزمون انجام نشد.");
@@ -256,7 +256,7 @@ export default function DashboardPage() {
     setLoadingSubmissions(true);
     setSubmissions([]);
     try {
-      const result = await apiRequest<unknown>(\`/exams/\${id}/submissions\`, {}, token);
+      const result = await apiRequest<unknown>(`/exams/${id}/submissions`, {}, token);
       setSubmissions(normalizeSubmissions(result));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "دریافت پاسخ‌ها انجام نشد.");
@@ -266,7 +266,7 @@ export default function DashboardPage() {
   }
 
   async function copyLink(slug: string) {
-    const link = \`\${window.location.origin}\${process.env.NEXT_PUBLIC_BASE_PATH || ""}/exam/?code=\${encodeURIComponent(slug)}\`;
+    const link = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/exam/?code=${encodeURIComponent(slug)}`;
     try {
       await navigator.clipboard.writeText(link);
       setError("لینک آزمون کپی شد.");
@@ -326,13 +326,13 @@ export default function DashboardPage() {
                       <div className="option-editor">
                         {options.map((option, optionIndex) => (
                           <div className="option-input" key={optionIndex}>
-                            <input aria-label={\`گزینه \${optionIndex + 1}\`} value={option} onChange={(event) => {
+                            <input aria-label={`گزینه ${optionIndex + 1}`} value={option} onChange={(event) => {
                               const nextOptions = [...options];
                               const wasCorrect = question.correct_answer === options[optionIndex];
                               nextOptions[optionIndex] = event.target.value;
                               updateQuestion(index, { options: nextOptions, correct_answer: wasCorrect ? event.target.value : question.correct_answer });
-                            }} required placeholder={\`گزینه \${optionIndex + 1}\`} />
-                            <label title="پاسخ صحیح"><input type="radio" name={\`correct-\${index}\`} checked={question.correct_answer === option} onChange={() => updateQuestion(index, { correct_answer: option })} /> صحیح</label>
+                            }} required placeholder={`گزینه ${optionIndex + 1}`} />
+                            <label title="پاسخ صحیح"><input type="radio" name={`correct-${index}`} checked={question.correct_answer === option} onChange={() => updateQuestion(index, { correct_answer: option })} /> صحیح</label>
                           </div>
                         ))}
                       </div>
@@ -363,7 +363,7 @@ export default function DashboardPage() {
               <div className="exam-list">
                 {exams.map((exam) => (
                   <article className="exam-row" key={exam.id}>
-                    <div className="exam-row-main"><span className={exam.is_published ? "status-pill is-live" : "status-pill"}>{exam.is_published ? "منتشرشده" : "پیش‌نویس"}</span><h3>{exam.title}</h3><p>{exam.question_count} سؤال <i /> {exam.duration_minutes ? \`\${exam.duration_minutes} دقیقه\` : "بدون محدودیت زمانی"}</p></div>
+                    <div className="exam-row-main"><span className={exam.is_published ? "status-pill is-live" : "status-pill"}>{exam.is_published ? "منتشرشده" : "پیش‌نویس"}</span><h3>{exam.title}</h3><p>{exam.question_count} سؤال <i /> {exam.duration_minutes ? `${exam.duration_minutes} دقیقه` : "بدون محدودیت زمانی"}</p></div>
                     <div className="exam-row-actions">
                       {exam.is_published ? <button className="mini-action" onClick={() => copyLink(exam.slug)}><i className="fa-solid fa-link" aria-hidden="true" /> کپی لینک</button> : <button className="mini-action mini-primary" onClick={() => publishExam(exam.id)}><i className="fa-solid fa-paper-plane" aria-hidden="true" /> انتشار آزمون</button>}
                       <button className="mini-action" onClick={() => showSubmissions(exam.id)}><i className="fa-solid fa-inbox" aria-hidden="true" /> پاسخ‌ها ({exam.submission_count})</button>
