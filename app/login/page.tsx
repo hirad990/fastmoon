@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { account } from "@/lib/appwrite";
 import { apiRequest, saveToken } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "setup">("login");
+  const [setupAvailable, setSetupAvailable] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,8 +17,20 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "setup") setMode("setup");
+    let active = true;
+    apiRequest<{ first_admin_available: boolean }>("/auth/status")
+      .then((result) => {
+        if (!active) return;
+        setSetupAvailable(result.first_admin_available);
+        const requestedSetup = new URLSearchParams(window.location.search).get("mode") === "setup";
+        setMode(result.first_admin_available && requestedSetup ? "setup" : result.first_admin_available ? "setup" : "login");
+      })
+      .catch(() => {
+        if (!active) return;
+        setSetupAvailable(false);
+        setMode("login");
+      });
+    return () => { active = false; };
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -24,10 +38,15 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      const result = mode === "setup"
-        ? await apiRequest<{ token: string }>("/auth/bootstrap", { method: "POST", body: JSON.stringify({ name, email, password }) })
-        : await apiRequest<{ token: string }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
-      saveToken(result.token);
+      if (mode === "setup") {
+        if (!setupAvailable) throw new Error("ساخت حساب مدیر اولیه دیگر فعال نیست.");
+        await apiRequest("/auth/bootstrap", {
+          method: "POST",
+          body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+        });
+      }
+      await account.createEmailPasswordSession({ email: email.trim(), password });
+      saveToken();
       router.push("/dashboard/");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "عملیات انجام نشد.");
@@ -47,9 +66,9 @@ export default function LoginPage() {
             <label className="field"><span>ایمیل</span><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" required /></label>
             <label className="field"><span>گذرواژه</span><input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="حداقل ۱۲ نویسه" required minLength={12} /></label>
             {error && <div className="form-alert" role="alert">{error}</div>}
-            <button type="submit" className="button button-primary button-full button-large" disabled={busy}>{busy ? "در حال بررسی…" : mode === "login" ? "ورود به پنل" : "ساخت حساب مدیر"}<span>←</span></button>
+            <button type="submit" className="button button-primary button-full button-large" disabled={busy || (mode === "setup" && !setupAvailable)}>{busy ? "در حال بررسی…" : mode === "login" ? "ورود به پنل" : "ساخت حساب مدیر"}<span>←</span></button>
           </form>
-          <div className="auth-switch">{mode === "login" ? <>اولین بار است؟ <button onClick={() => { setMode("setup"); setError(""); }}>ساخت حساب اولیه</button></> : <>حساب مدیر را قبلاً ساخته‌ای؟ <button onClick={() => { setMode("login"); setError(""); }}>ورود</button></>}</div>
+          <div className="auth-switch">{setupAvailable ? (mode === "login" ? <>اولین بار است؟ <button onClick={() => { setMode("setup"); setError(""); }}>ساخت حساب اولیه</button></> : <>حساب مدیر را قبلاً ساخته‌ای؟ <button onClick={() => { setMode("login"); setError(""); }}>ورود</button></>) : <span>ورود فقط برای مدیر ثبت‌شده فعال است.</span>}</div>
           <div className="auth-footnote">با ورود، تأیید می‌کنی که از داده‌های شرکت‌کنندگان فقط برای اجرای آزمون استفاده می‌کنی.</div>
           <Link href="/" className="back-home">← بازگشت به صفحه اصلی</Link>
         </div>
