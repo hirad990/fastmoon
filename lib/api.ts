@@ -16,7 +16,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const functionPath = `/v1${cleanPath}`;
-  const method = (options.method || "GET").toUpperCase();
+  const method = (options.method || "GET").toUpperCase() as NonNullable<Parameters<typeof functions.createExecution>[0]["method"]>;
   const body = typeof options.body === "string"
     ? options.body
     : options.body == null
@@ -39,7 +39,7 @@ export async function apiRequest<T>(
     execution = await functions.createExecution({
       functionId: APPWRITE_FUNCTION_ID,
       body,
-      path: functionPath,
+      xpath: functionPath,
       method,
       headers,
     });
