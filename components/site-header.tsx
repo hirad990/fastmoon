@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { account } from "@/lib/appwrite";
 import { clearToken, saveToken } from "@/lib/api";
 import { getFastMoonRole, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, getAccountHomePath, type FastMoonUser } from "@/lib/roles";
@@ -11,6 +12,8 @@ export function SiteHeader() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [user, setUser] = useState<FastMoonUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fastmoon_theme");
@@ -45,6 +48,19 @@ export function SiteHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   function toggleTheme() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
@@ -66,6 +82,16 @@ export function SiteHeader() {
           <Link href="/privacy/">حریم خصوصی</Link>
         </nav>
         <div className="header-actions">
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? "بستن منو" : "باز کردن منو"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+          >
+            <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"}`} aria-hidden="true" />
+          </button>
           <button className="theme-toggle" onClick={toggleTheme} aria-label="تغییر پوسته" title="تغییر پوسته">
             <i className={theme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun"} aria-hidden="true" />
           </button>
@@ -92,6 +118,19 @@ export function SiteHeader() {
           )}
         </div>
       </div>
+      <nav
+        id="mobile-navigation"
+        className={`mobile-nav ${mobileMenuOpen ? "is-open" : ""}`}
+        aria-label="ناوبری موبایل"
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="container mobile-nav-inner">
+          <Link href="/#features" onClick={() => setMobileMenuOpen(false)}>امکانات</Link>
+          <Link href="/#workflow" onClick={() => setMobileMenuOpen(false)}>نحوه کار</Link>
+          <Link href="/support/" onClick={() => setMobileMenuOpen(false)}>پشتیبانی</Link>
+          <Link href="/privacy/" onClick={() => setMobileMenuOpen(false)}>حریم خصوصی</Link>
+        </div>
+      </nav>
     </header>
   );
 }
@@ -108,5 +147,15 @@ export function SiteFooter() {
         <small>© {new Date().getFullYear()} FastMoon. تمامی حقوق محفوظ است.</small>
       </div>
     </footer>
+  );
+}
+
+
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <div key={pathname} className="page-transition">
+      {children}
+    </div>
   );
 }
