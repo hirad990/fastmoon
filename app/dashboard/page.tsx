@@ -358,7 +358,7 @@ export default function DashboardPage() {
           <section className="panel exam-list-panel">
             <div className="panel-heading"><div><span className="overline">YOUR LIBRARY</span><h2>آزمون‌های من</h2></div><span className="count-bubble">{exams.length}</span></div>
             {exams.length === 0 ? (
-              <div className="empty-state"><span className="empty-moon">◔</span><h3>هنوز آزمونی نساخته‌ای</h3><p>با فرم کناری اولین آزمونت را طراحی کن. بعد از ساخت می‌توانی آن را منتشر کنی.</p></div>
+              <div className="empty-state"><span className="empty-moon"><i className="fa-solid fa-clipboard-list" aria-hidden="true" /></span><h3>هنوز آزمونی نساخته‌ای</h3><p>با فرم کناری اولین آزمونت را طراحی کن. بعد از ساخت می‌توانی آن را منتشر کنی.</p></div>
             ) : (
               <div className="exam-list">
                 {exams.map((exam) => (
