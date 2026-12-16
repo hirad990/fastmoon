@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiRequest, getStoredToken } from "@/lib/api";
 import { account } from "@/lib/appwrite";
 import { getSessionUser, logoutSession } from "@/lib/auth";
-import { getFastMoonRole } from "@/lib/roles";
+import { getFastMoonAccountType } from "@/lib/roles";
 import { asArray, asRecord, normalizeSubmissions } from "@/lib/normalizers";
 import type { ExamQuestion, ExamSummary, QuestionType, SubmissionSummary } from "@/lib/types";
 
@@ -145,7 +145,7 @@ export default function DashboardPage() {
         router.replace("/login/");
         return;
       }
-      if (getFastMoonRole(user) !== "admin") {
+      if (getFastMoonAccountType(user) !== "exam_maker") {
         setLoading(false);
         router.replace("/profile/");
         return;
