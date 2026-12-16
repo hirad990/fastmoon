@@ -72,6 +72,8 @@ jobs:
       - name: Configure GitHub Pages
         if: steps.source.outputs.ready == 'true'
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         if: steps.source.outputs.ready == 'true'
