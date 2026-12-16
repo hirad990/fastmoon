@@ -74,7 +74,7 @@ export function SiteHeader() {
               <GravatarAvatar className="account-avatar" email={user.email} name={user.name} size={80} />
               <span className="account-meta">
                 <strong>{user.name || "حساب من"}</strong>
-                <small>{getFastMoonRole(user) === "admin" ? getRoleLabel("admin") : getAccountTypeLabel(getFastMoonAccountType(user))}</small>
+                <small>{getFastMoonRole(user) !== "member" ? getRoleLabel(getFastMoonRole(user)) : getAccountTypeLabel(getFastMoonAccountType(user))}</small>
               </span>
               <i className="fa-solid fa-chevron-left account-chevron" aria-hidden="true" />
             </Link>
