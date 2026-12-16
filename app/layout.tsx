@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import "./globals.css";
+import "./overrides.css";
 
 export const metadata: Metadata = {
   title: { default: "FastMoon | سامانه انتشار آزمون", template: "%s | FastMoon" },
