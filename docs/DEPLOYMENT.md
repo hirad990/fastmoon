@@ -16,7 +16,6 @@ Set:
 
 - Database host, database name, user and password.
 - `allowed_origins` to your exact public frontend origin(s), without a trailing slash.
-- `bootstrap_key` to a random secret of at least 32 characters.
 - `phone_encryption_key` and `national_id_hmac_key` to two other independent random secrets.
 - `allow_bootstrap` to `true` only while creating the first admin. Turn it off immediately afterwards.
 
@@ -47,7 +46,7 @@ A successful response contains `status: ok` and `database: connected`.
 
 ## 3. Create the first admin account
 
-Visit `https://hirad990.github.io/fastmoon/login/?mode=setup`. Enter the configured setup key, admin name, email and a strong password (at least 12 characters). The API issues a bearer token. After the first account is created, turn `allow_bootstrap` off in `config.php`.
+Visit `https://hirad990.github.io/fastmoon/login/?mode=setup` and create the first admin with a name, email, and a strong password (at least 12 characters). No setup key is required. A database lock allows this first-admin registration exactly once. After the first account is created, turn `allow_bootstrap` off in `config.php`.
 
 ## 4. Configure GitHub Pages
 
@@ -61,7 +60,7 @@ The workflow builds with Node 22, runs TypeScript checks, runs `next build`, the
 
 ## 5. Deploy the API to Render
 
-Create a Docker Web Service from this repository with root directory `fapi`, Dockerfile `./Dockerfile`, region Frankfurt, and a health check at `/v1/health`. Add a PostgreSQL database in the same region and set `DATABASE_URL` to its internal connection URL. Set the environment variables `BOOTSTRAP_KEY`, `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS=https://hirad990.github.io`, and `ALLOW_BOOTSTRAP=true` for initial setup. After creating the first admin, set `ALLOW_BOOTSTRAP=false`. The container installs the PostgreSQL schema automatically at startup.
+Create a Docker Web Service from this repository with root directory `fapi`, Dockerfile `./Dockerfile`, region Frankfurt, and a health check at `/v1/health`. Add a PostgreSQL database in the same region and set `DATABASE_URL` to its internal connection URL. Set the environment variables `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS=https://hirad990.github.io`, and `ALLOW_BOOTSTRAP=true` for initial setup. After creating the first admin, set `ALLOW_BOOTSTRAP=false`. The container installs the PostgreSQL schema automatically at startup.
 
 **Free database notice:** Render Free Postgres expires after 30 days. Use it only for temporary testing; use a durable database plan before storing real assessment records.
 
