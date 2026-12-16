@@ -60,7 +60,7 @@ export default function HomePage() {
           <div className="workflow-intro"><div className="eyebrow eyebrow-light">شروع تا انتشار</div><h2>سه مرحله تا<br /><span>آزمون آماده.</span></h2><p>فرآیند طراحی عمداً ساده نگه داشته شده؛ تنظیمات ضروری را انجام بده و لینک اختصاصی را در اختیار شرکت‌کنندگان قرار بده.</p><Link href="/login/?mode=setup" className="button button-light button-large">شروع ساخت آزمون <i className="fa-solid fa-arrow-left" aria-hidden="true" /></Link></div>
           <div className="steps-list">
             <div className="step-row"><div className="step-number">01</div><div><h3>آزمون را طراحی کن</h3><p>عنوان، توضیحات، زمان و سؤال‌ها را اضافه کن. نوع سؤال و نمره هر مورد قابل تنظیم است.</p></div><span className="step-arrow"><i className="fa-solid fa-arrow-down-left" aria-hidden="true" /></span></div>
-            <div className="step-row"><div className="step-number">02</div><div><h3>منتشرش کن</h3><p>پس از انتشار، یک لینک اختصاصی ساخته می‌شود که می‌توانی آن را برای دیگران بفرستی.</p></div><span className="step-arrow">↙</span></div>
+            <div className="step-row"><div className="step-number">02</div><div><h3>منتشرش کن</h3><p>پس از انتشار، یک لینک اختصاصی ساخته می‌شود که می‌توانی آن را برای دیگران بفرستی.</p></div><span className="step-arrow"><i className="fa-solid fa-arrow-down-left" aria-hidden="true" /></span></div>
             <div className="step-row"><div className="step-number">03</div><div><h3>پاسخ‌ها را مدیریت کن</h3><p>پاسخ‌های تستی و کوتاه خودکار ارزیابی می‌شوند؛ سؤال‌های تشریحی در پنل قابل بررسی‌اند.</p></div><span className="step-arrow"><i className="fa-solid fa-check" aria-hidden="true" /></span></div>
           </div>
         </div>
