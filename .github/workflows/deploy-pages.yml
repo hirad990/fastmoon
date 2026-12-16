@@ -23,36 +23,44 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Expand initial source package
+        id: source
         shell: bash
         run: |
-          if [ -f fastmoon-source.tar.xz.b64 ]; then
-            base64 --decode fastmoon-source.tar.xz.b64 > /tmp/fastmoon-source.tar.xz
+          if [ -f .bootstrap/ready ]; then
+            cat .bootstrap/part-*.b64 > /tmp/fastmoon-source.tar.xz.b64
+            base64 --decode /tmp/fastmoon-source.tar.xz.b64 > /tmp/fastmoon-source.tar.xz
             tar -xJf /tmp/fastmoon-source.tar.xz -C .
-            rm fastmoon-source.tar.xz.b64
+            rm -rf .bootstrap
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+actions@users.noreply.github.com"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
             if ! git diff --cached --quiet; then
               git commit -m "chore: publish complete FastMoon source tree"
               git push origin "HEAD:${GITHUB_REF_NAME}"
             fi
-          elif [ ! -f package.json ]; then
-            echo "FastMoon source archive is not present yet; skipping bootstrap commit."
-            exit 0
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ -f package.json ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Node.js
+        if: steps.source.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Install dependencies
+        if: steps.source.outputs.ready == 'true'
         run: npm install --no-audit --no-fund
 
       - name: Type check
+        if: steps.source.outputs.ready == 'true'
         run: npm run typecheck
 
       - name: Build static Next.js site
+        if: steps.source.outputs.ready == 'true'
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_BASE_PATH: /fastmoon
@@ -60,14 +68,17 @@ jobs:
         run: npm run build
 
       - name: Configure GitHub Pages
+        if: steps.source.outputs.ready == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: steps.source.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
 
   deploy:
+    if: needs.build.result == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
