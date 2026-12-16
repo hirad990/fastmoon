@@ -2,15 +2,46 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { account } from "@/lib/appwrite";
+import { clearToken, saveToken } from "@/lib/api";
+import { getFastMoonRole, getRoleLabel, type FastMoonUser } from "@/lib/roles";
 
 export function SiteHeader() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [user, setUser] = useState<FastMoonUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fastmoon_theme");
     const initial = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
+
+    let active = true;
+    const syncUser = async () => {
+      try {
+        const current = await account.get();
+        if (!active) return;
+        saveToken();
+        setUser(current as FastMoonUser);
+      } catch {
+        if (!active) return;
+        clearToken();
+        setUser(null);
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+    const onAuthChange = () => { void syncUser(); };
+
+    void syncUser();
+    window.addEventListener("storage", onAuthChange);
+    window.addEventListener("fastmoon:auth-changed", onAuthChange);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onAuthChange);
+      window.removeEventListener("fastmoon:auth-changed", onAuthChange);
+    };
   }, []);
 
   function toggleTheme() {
@@ -24,20 +55,40 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand" aria-label="فست‌مون، صفحه اصلی">
-          <span className="brand-mark"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg`} alt="" /></span>
+          <span className="brand-mark"><img src={\`\${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg\`} alt="" /></span>
           <span className="brand-copy"><strong>FastMoon</strong><small>سامانه انتشار آزمون</small></span>
         </Link>
         <nav className="main-nav" aria-label="ناوبری اصلی">
           <Link href="/#features">امکانات</Link>
           <Link href="/#workflow">نحوه کار</Link>
+          <Link href="/support/">پشتیبانی</Link>
           <Link href="/privacy/">حریم خصوصی</Link>
         </nav>
         <div className="header-actions">
           <button className="theme-toggle" onClick={toggleTheme} aria-label="تغییر پوسته" title="تغییر پوسته">
-            {theme === "light" ? "☾" : "☀"}
+            <i className={theme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun"} aria-hidden="true" />
           </button>
-          <Link className="button button-small button-quiet header-login" href="/login/">ورود مدیر</Link>
-          <Link className="button button-small button-primary" href="/login/?mode=setup">ساخت آزمون <span aria-hidden="true">↗</span></Link>
+          {user ? (
+            <Link className="header-account" href="/profile/" aria-label="مشاهده پروفایل">
+              <span className="account-avatar">{(user.name || user.email || "F").trim().charAt(0).toUpperCase()}</span>
+              <span className="account-meta">
+                <strong>{user.name || "حساب من"}</strong>
+                <small>{getRoleLabel(getFastMoonRole(user))}</small>
+              </span>
+              <i className="fa-solid fa-chevron-left account-chevron" aria-hidden="true" />
+            </Link>
+          ) : authReady ? (
+            <>
+              <Link className="button button-small button-quiet header-login" href="/login/">
+                <i className="fa-solid fa-arrow-right-to-bracket" aria-hidden="true" /> ورود
+              </Link>
+              <Link className="button button-small button-primary" href="/login/?mode=setup">
+                ساخت آزمون <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+              </Link>
+            </>
+          ) : (
+            <span className="header-auth-loading" aria-label="در حال بررسی حساب" />
+          )}
         </div>
       </div>
     </header>
@@ -48,8 +99,11 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <div className="footer-brand"><span className="footer-orbit">✦</span><strong>FastMoon</strong><span>آزمون‌سازی، با نظم و دقت.</span></div>
-        <div className="footer-links"><Link href="/privacy/">حریم خصوصی</Link><a href="mailto:support@fastmoon.example">پشتیبانی</a></div>
+        <div className="footer-brand"><span className="footer-orbit"><i className="fa-solid fa-moon" aria-hidden="true" /></span><strong>FastMoon</strong><span>آزمون‌سازی، با نظم و دقت.</span></div>
+        <div className="footer-links">
+          <Link href="/support/"><i className="fa-solid fa-headset" aria-hidden="true" /> پشتیبانی</Link>
+          <Link href="/privacy/">حریم خصوصی</Link>
+        </div>
         <small>© {new Date().getFullYear()} FastMoon. تمامی حقوق محفوظ است.</small>
       </div>
     </footer>
