@@ -93,7 +93,7 @@ export default function LoginPage() {
     <section className="auth-section">
       <div className="container auth-layout">
         <div className="auth-aside">
-          <div className="auth-mark"><img src={\`\${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg\`} alt="FastMoon" /></div>
+          <div className="auth-mark"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg`} alt="FastMoon" /></div>
           <div className="eyebrow eyebrow-light">FASTMOON / CONTROL ROOM</div>
           <h1>مدیریت آزمون‌ها<br /><span>از یک نقطه.</span></h1>
           <p>پنل اختصاصی برای ساخت آزمون، انتشار لینک و بررسی پاسخ شرکت‌کنندگان.</p>
@@ -104,7 +104,7 @@ export default function LoginPage() {
             <div className="loading-panel">در حال بررسی نشست حساب…</div>
           ) : activeUser ? (
             <div className="auth-card-heading active-session-card">
-              <span className="overline"><i className="fa-solid fa-shield-check" aria-hidden="true" /> ACTIVE SESSION</span>
+              <span className="overline"><i className="fa-solid fa-shield-halved" aria-hidden="true" /> ACTIVE SESSION</span>
               <h2>از قبل وارد شده‌ای.</h2>
               <p>نشست فعال برای <strong>{activeUser.name || activeUser.email}</strong> پیدا شد. برای جلوگیری از خطای ساخت نشست جدید، دوباره ورود نمی‌زنیم.</p>
               <Link href="/dashboard/" className="button button-primary button-full button-large">
