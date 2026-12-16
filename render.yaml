@@ -31,4 +31,3 @@ databases:
     user: fastmoon
     plan: free
     region: frankfurt
-    diskSizeGB: 1
