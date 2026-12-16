@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      ready: ${{ steps.source.outputs.ready }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -78,7 +80,7 @@ jobs:
           path: ./out
 
   deploy:
-    if: needs.build.result == 'success'
+    if: needs.build.outputs.ready == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
