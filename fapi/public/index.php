@@ -205,22 +205,50 @@ try {
         ok(['service' => 'FastMoon API', 'status' => 'ok', 'version' => '1.0.0', 'database' => 'connected']);
     }
 
+    if ($method === 'GET' && $parts === ['auth', 'status']) {
+        global $config;
+        $guard = $pdo->query('SELECT claimed_at FROM bootstrap_guard WHERE id = 1')->fetch();
+        $usersExist = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0;
+        $available = !empty($config['app']['allow_bootstrap']) && $guard && empty($guard['claimed_at']) && !$usersExist;
+        ok(['first_admin_available' => (bool)$available]);
+    }
+
     if ($method === 'POST' && $parts === ['auth', 'bootstrap']) {
         global $config;
-        if (empty($config['app']['allow_bootstrap'])) bad('راه‌اندازی اولیه در تنظیمات غیرفعال است.', 403);
-        $key = (string)($config['app']['bootstrap_key'] ?? '');
-        if (strlen($key) < 32 || str_starts_with($key, 'REPLACE_') || !hash_equals($key, (string)($input['setup_key'] ?? ''))) bad('کلید راه‌اندازی معتبر نیست.', 403);
-        if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) bad('حساب مدیر اصلی قبلاً ساخته شده است.', 409);
+        if (empty($config['app']['allow_bootstrap'])) bad('ساخت حساب اولیه غیرفعال است.', 403);
         $name = trim((string)($input['name'] ?? ''));
         $email = strtolower(trim((string)($input['email'] ?? '')));
         $password = (string)($input['password'] ?? '');
         if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 100) bad('نام مدیر معتبر نیست.');
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) bad('ایمیل معتبر نیست.');
         if (strlen($password) < 12) bad('گذرواژه باید حداقل ۱۲ نویسه داشته باشد.');
-        $id = uuid();
-        $stmt = $pdo->prepare('INSERT INTO users (id, name, email, password_hash) VALUES (?, ?, ?, ?)');
-        $stmt->execute([$id, $name, $email, password_hash($password, PASSWORD_DEFAULT)]);
-        ok(['token' => issueToken($pdo, $id), 'user' => ['id' => $id, 'name' => $name, 'email' => $email]], 201);
+
+        $pdo->beginTransaction();
+        try {
+            // Lock the singleton guard row so simultaneous first-signup requests cannot claim the admin account twice.
+            $guard = $pdo->query('SELECT claimed_at FROM bootstrap_guard WHERE id = 1 FOR UPDATE')->fetch();
+            if (!$guard) bad('تنظیمات ثبت‌نام اولیه آماده نیستند.', 503);
+
+            $usersExist = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0;
+            if (!empty($guard['claimed_at']) || $usersExist) {
+                if (empty($guard['claimed_at'])) {
+                    $pdo->exec('UPDATE bootstrap_guard SET claimed_at = CURRENT_TIMESTAMP WHERE id = 1');
+                }
+                $pdo->commit();
+                bad('حساب مدیر اصلی قبلاً ساخته شده است. وارد حساب خودت شو.', 409);
+            }
+
+            $id = uuid();
+            $stmt = $pdo->prepare('INSERT INTO users (id, name, email, password_hash) VALUES (?, ?, ?, ?)');
+            $stmt->execute([$id, $name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+            $pdo->exec('UPDATE bootstrap_guard SET claimed_at = CURRENT_TIMESTAMP WHERE id = 1');
+            $token = issueToken($pdo, $id);
+            $pdo->commit();
+            ok(['token' => $token, 'user' => ['id' => $id, 'name' => $name, 'email' => $email]], 201);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
     }
 
     if ($method === 'POST' && $parts === ['auth', 'login']) {
