@@ -481,3 +481,286 @@
     0 1px 0 var(--press-edge, var(--tactile-primary-edge)),
     0 2px 4px var(--tactile-shadow) !important;
 }
+
+
+/* Page navigation: subtle enter transition on route changes. */
+.page-transition {
+  animation: fastmoon-page-enter 320ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes fastmoon-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+/* Keep the header pinned above every page and leave room for anchor targets. */
+html {
+  scroll-padding-top: 98px;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  isolation: isolate;
+  width: 100%;
+}
+
+/* Mobile/tablet navigation toggle and expandable menu. */
+.mobile-nav-toggle {
+  display: none;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .site-header {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .header-inner {
+    gap: 12px;
+  }
+
+  .main-nav {
+    display: none;
+  }
+
+  .mobile-nav-toggle {
+    display: grid;
+  }
+
+  .mobile-nav {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    border-top: 1px solid transparent;
+    transition:
+      max-height 260ms cubic-bezier(.2, .75, .25, 1),
+      visibility 260ms ease,
+      border-color 180ms ease;
+  }
+
+  .mobile-nav.is-open {
+    max-height: 280px;
+    visibility: visible;
+    border-top-color: var(--line);
+  }
+
+  .mobile-nav-inner {
+    display: grid;
+    gap: 7px;
+    padding-block: 0;
+    transition: padding 220ms ease;
+  }
+
+  .mobile-nav.is-open .mobile-nav-inner {
+    padding-block: 10px 14px;
+  }
+
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 var(--tactile-edge), 0 5px 9px var(--tactile-shadow);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 140ms ease;
+  }
+
+  .mobile-nav a:hover {
+    background-color: color-mix(in srgb, var(--surface) calc(100% - var(--hover-dim, 6%)), black);
+  }
+
+  .mobile-nav a:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--tactile-edge), 0 2px 4px var(--tactile-shadow);
+  }
+
+  html {
+    scroll-padding-top: 82px;
+  }
+}
+
+/* Text fields now share the same raised edge and physical press response. */
+.field input,
+.field textarea,
+.field select,
+.answer-input,
+.answer-textarea,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="search"],
+input[type="tel"],
+textarea,
+select {
+  --press-edge: var(--tactile-edge);
+  position: relative;
+  transform: translateY(0);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 7px 12px var(--tactile-shadow);
+  transition:
+    transform 120ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 120ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.field input:hover:not(:disabled),
+.field textarea:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.answer-input:hover:not(:disabled),
+.answer-textarea:hover:not(:disabled),
+input[type="text"]:hover:not(:disabled),
+input[type="email"]:hover:not(:disabled),
+input[type="password"]:hover:not(:disabled),
+input[type="number"]:hover:not(:disabled),
+input[type="url"]:hover:not(:disabled),
+input[type="search"]:hover:not(:disabled),
+input[type="tel"]:hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  transform: none !important;
+  background-color: color-mix(in srgb, var(--bg) calc(100% - var(--hover-dim, 6%)), black) !important;
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 7px 12px var(--tactile-shadow) !important;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus,
+.answer-input:focus,
+.answer-textarea:focus,
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+input[type="search"]:focus,
+input[type="tel"]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.field input:active,
+.field textarea:active,
+.field select:active,
+.answer-input:active,
+.answer-textarea:active,
+input[type="text"]:active,
+input[type="email"]:active,
+input[type="password"]:active,
+input[type="number"]:active,
+input[type="url"]:active,
+input[type="search"]:active,
+input[type="tel"]:active,
+textarea:active,
+select:active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    0 1px 0 var(--press-edge),
+    0 2px 4px var(--tactile-shadow) !important;
+}
+
+.mobile-nav-toggle {
+  --press-edge: var(--tactile-edge);
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 7px 12px var(--tactile-shadow);
+  transform: translateY(0);
+  transition:
+    transform 120ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 120ms ease,
+    background-color 160ms ease;
+}
+
+.mobile-nav-toggle:hover {
+  transform: none !important;
+  background-color: color-mix(in srgb, var(--surface) calc(100% - var(--hover-dim, 6%)), black) !important;
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 7px 12px var(--tactile-shadow) !important;
+}
+
+.mobile-nav-toggle:active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    0 1px 0 var(--press-edge),
+    0 2px 4px var(--tactile-shadow) !important;
+}
+
+.mobile-nav-toggle:focus-visible,
+.mobile-nav a:focus-visible,
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible,
+.answer-input:focus-visible,
+.answer-textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none !important;
+  }
+
+  .mobile-nav,
+  .mobile-nav-inner,
+  .mobile-nav a,
+  .mobile-nav-toggle,
+  .field input,
+  .field textarea,
+  .field select,
+  .answer-input,
+  .answer-textarea,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="url"],
+  input[type="search"],
+  input[type="tel"],
+  textarea,
+  select {
+    transition: none !important;
+  }
+}
