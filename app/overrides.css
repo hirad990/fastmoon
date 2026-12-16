@@ -453,3 +453,31 @@
     0 3px 0 var(--press-edge),
     0 6px 10px var(--tactile-shadow) !important;
 }
+
+/* Press state has higher priority than hover: physically push the control down. */
+.button:not(:disabled):active,
+.mini-action:not(:disabled):active,
+.theme-toggle:not(:disabled):active,
+.header-account:active,
+.profile-summary-links a:active,
+.profile-summary-links button:active,
+.profile-result-row > a:active,
+.account-type-card:active,
+.take-identity-card:active,
+.take-option:active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    0 1px 0 var(--press-edge, var(--tactile-edge)),
+    0 2px 4px var(--tactile-shadow) !important;
+}
+
+/* On press, selected controls keep their accent but still lose the raised edge. */
+.account-type-card.selected:active,
+.take-identity-card.selected:active,
+.take-option.chosen:active,
+.mini-primary:active {
+  transform: translateY(3px) !important;
+  box-shadow:
+    0 1px 0 var(--press-edge, var(--tactile-primary-edge)),
+    0 2px 4px var(--tactile-shadow) !important;
+}
