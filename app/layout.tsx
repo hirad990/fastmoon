@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { PageTransition, SiteFooter, SiteHeader } from "@/components/site-header";
 import "./globals.css";
 import "./overrides.css";
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <SiteHeader />
-        <main>{children}</main>
+        <main><PageTransition>{children}</PageTransition></main>
         <SiteFooter />
       </body>
     </html>
