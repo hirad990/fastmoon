@@ -231,3 +231,138 @@
   .take-result-actions { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
   .take-result-actions .button { width: 100%; justify-content: center; }
 }
+
+/* Tactile surface system — raised lower edge with a pressed state */
+:root {
+  --tactile-edge: #c7cedd;
+  --tactile-shadow: rgba(24, 36, 72, .09);
+  --tactile-primary-edge: #26377f;
+}
+:root[data-theme="dark"] {
+  --tactile-edge: #080e1b;
+  --tactile-shadow: rgba(0, 0, 0, .34);
+  --tactile-primary-edge: #53639a;
+}
+
+/* Static surfaces keep a visible lower lip. */
+.panel,
+.auth-card,
+.take-card,
+.support-faq,
+.support-form-panel,
+.question-editor,
+.take-question,
+.submissions-box,
+.role-security-note {
+  --press-edge: var(--tactile-edge);
+  border-color: color-mix(in srgb, var(--line-strong) 72%, transparent);
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 10px 22px var(--tactile-shadow);
+}
+
+/* Buttons and selectable tiles feel like physical keys. */
+.button,
+.mini-action,
+.theme-toggle,
+.header-account,
+.profile-summary-links a,
+.profile-summary-links button,
+.profile-result-row > a,
+.account-type-card,
+.take-identity-card,
+.take-option {
+  --press-edge: var(--tactile-edge);
+  position: relative;
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 7px 12px var(--tactile-shadow);
+  transform: translateY(0);
+  transition:
+    transform .12s cubic-bezier(.2,.8,.2,1),
+    box-shadow .12s ease,
+    border-color .16s ease,
+    background-color .16s ease,
+    color .16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button-primary,
+.mini-primary {
+  --press-edge: var(--tactile-primary-edge);
+}
+
+.button:hover,
+.mini-action:hover,
+.theme-toggle:hover,
+.header-account:hover,
+.profile-summary-links a:hover,
+.profile-summary-links button:hover,
+.profile-result-row > a:hover,
+.account-type-card:hover,
+.take-identity-card:hover,
+.take-option:hover {
+  box-shadow:
+    0 4px 0 var(--press-edge),
+    0 9px 15px var(--tactile-shadow);
+}
+
+.button:not(:disabled):active,
+.mini-action:not(:disabled):active,
+.theme-toggle:not(:disabled):active,
+.header-account:active,
+.profile-summary-links a:active,
+.profile-summary-links button:active,
+.profile-result-row > a:active,
+.account-type-card:active,
+.take-identity-card:active,
+.take-option:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--press-edge),
+    0 2px 4px var(--tactile-shadow);
+}
+
+.button:focus-visible,
+.mini-action:focus-visible,
+.theme-toggle:focus-visible,
+.header-account:focus-visible,
+.profile-summary-links a:focus-visible,
+.profile-summary-links button:focus-visible,
+.profile-result-row > a:focus-visible,
+.account-type-card:focus-visible,
+.take-identity-card:focus-visible,
+.take-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Selected tiles retain the pressed look without losing their accent. */
+.account-type-card.selected,
+.take-identity-card.selected,
+.take-option.chosen {
+  box-shadow:
+    0 3px 0 var(--press-edge),
+    0 7px 13px var(--tactile-shadow);
+}
+
+.button:disabled,
+.mini-action:disabled {
+  box-shadow: 0 2px 0 var(--tactile-edge);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .mini-action,
+  .theme-toggle,
+  .header-account,
+  .profile-summary-links a,
+  .profile-summary-links button,
+  .profile-result-row > a,
+  .account-type-card,
+  .take-identity-card,
+  .take-option {
+    transition: none;
+  }
+}
