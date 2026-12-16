@@ -223,3 +223,11 @@
   .take-identity-card small { font-size: 8px; }
   .take-submit-row > span { font-size: 8px; }
 }
+
+.take-result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: 560px; margin: 20px auto 0; }
+.take-result-actions .button { min-height: 44px; }
+.take-result-actions .small-muted { flex-basis: 100%; margin: 0 0 4px; }
+@media (max-width: 560px) {
+  .take-result-actions { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
+  .take-result-actions .button { width: 100%; justify-content: center; }
+}
