@@ -236,9 +236,29 @@ export default function TakeExamPage() {
             </div>
           ) : null}
           {identityMode === "account" && currentUser ? (
-            <Link href="/profile/" className="button button-primary button-large"><i className="fa-solid fa-chart-line" aria-hidden="true" /> مشاهده سوابق در پنل</Link>
+            <div className="take-result-actions">
+              <Link href="/profile/" className="button button-primary button-large"><i className="fa-solid fa-chart-line" aria-hidden="true" /> مشاهده همه سوابق</Link>
+              <button type="button" className="button button-quiet button-large" onClick={() => {
+                setAnswers({});
+                setError("");
+                setExpired(false);
+                setRemaining(Math.max(0, (exam?.duration_minutes || 0) * 60));
+                setResult(null);
+                setStage("answers");
+              }}><i className="fa-solid fa-rotate" aria-hidden="true" /> شرکت مجدد در آزمون</button>
+            </div>
           ) : (
-            <p className="small-muted"><i className="fa-solid fa-lock" aria-hidden="true" /> برای دیدن نتیجه دوباره، همین لینک را در همین مرورگر باز کن.</p>
+            <div className="take-result-actions">
+              <p className="small-muted"><i className="fa-solid fa-lock" aria-hidden="true" /> نتیجه مهمان در همین مرورگر قابل بازیابی است.</p>
+              <button type="button" className="button button-quiet button-large" onClick={() => {
+                setAnswers({});
+                setError("");
+                setExpired(false);
+                setRemaining(Math.max(0, (exam?.duration_minutes || 0) * 60));
+                setResult(null);
+                setStage("answers");
+              }}><i className="fa-solid fa-rotate" aria-hidden="true" /> شرکت مجدد در آزمون</button>
+            </div>
           )}
           <Link href="/" className="take-home-link">بازگشت به FastMoon</Link>
         </div>
