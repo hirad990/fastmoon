@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: fastmoon-api
+    runtime: docker
+    region: frankfurt
+    plan: free
+    rootDir: fapi
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fastmoon-db
+          property: connectionString
+      - key: ALLOWED_ORIGINS
+        value: https://hirad990.github.io
+      - key: BOOTSTRAP_KEY
+        generateValue: true
+      - key: PHONE_ENCRYPTION_KEY
+        generateValue: true
+      - key: NATIONAL_ID_HMAC_KEY
+        generateValue: true
+      - key: ALLOW_BOOTSTRAP
+        value: "true"
+
+databases:
+  - name: fastmoon-db
+    databaseName: fastmoon
+    user: fastmoon
+    plan: free
+    region: frankfurt
+    diskSizeGB: 1
