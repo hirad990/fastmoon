@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { account } from "@/lib/appwrite";
 import { clearToken, saveToken } from "@/lib/api";
 import { getFastMoonRole, getRoleLabel, type FastMoonUser } from "@/lib/roles";
+import { GravatarAvatar } from "@/components/gravatar-avatar";
 
 export function SiteHeader() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -70,7 +71,7 @@ export function SiteHeader() {
           </button>
           {user ? (
             <Link className="header-account" href="/profile/" aria-label="مشاهده پروفایل">
-              <span className="account-avatar">{(user.name || user.email || "F").trim().charAt(0).toUpperCase()}</span>
+              <GravatarAvatar className="account-avatar" email={user.email} name={user.name} size={80} />
               <span className="account-meta">
                 <strong>{user.name || "حساب من"}</strong>
                 <small>{getRoleLabel(getFastMoonRole(user))}</small>
