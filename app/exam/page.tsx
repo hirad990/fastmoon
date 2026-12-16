@@ -30,7 +30,7 @@ export default function TakeExamPage() {
       return;
     }
     setSlug(code);
-    apiRequest<unknown>(\`/public/\${encodeURIComponent(code)}\`)
+    apiRequest<unknown>(`/public/${encodeURIComponent(code)}`)
       .then((data) => {
         const normalized = normalizePublicExam(data);
         if (!normalized.title || normalized.questions.length === 0) {
@@ -77,7 +77,7 @@ export default function TakeExamPage() {
     setBusy(true);
     try {
       const response = await apiRequest<{ score: number; max_score: number; status: string }>(
-        \`/public/\${encodeURIComponent(slug)}/submissions\`,
+        `/public/${encodeURIComponent(slug)}/submissions`,
         {
           method: "POST",
           body: JSON.stringify({
@@ -98,7 +98,7 @@ export default function TakeExamPage() {
   }
 
   function formatTime(seconds: number) {
-    return \`\${String(Math.floor(seconds / 60)).padStart(2, "0")}:\${String(seconds % 60).padStart(2, "0")}\`;
+    return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
   if (stage === "loading") {
@@ -139,7 +139,7 @@ export default function TakeExamPage() {
     <section className="take-section">
       <div className="container take-container">
         <div className="take-brandline">
-          <Link href="/" className="take-brand"><img src={\`\${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg\`} alt="" /> FastMoon</Link>
+          <Link href="/" className="take-brand"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg`} alt="" /> FastMoon</Link>
           <span>محیط شرکت در آزمون</span>
         </div>
         <div className="take-card">
@@ -170,10 +170,10 @@ export default function TakeExamPage() {
             <form className="take-form" onSubmit={submit}>
               <div className="exam-progress-head">
                 <div><span className="overline">مرحله ۰۲ / پاسخ‌گویی</span><strong>{exam.questions.length} سؤال · {totalPoints} نمره</strong></div>
-                {exam.duration_minutes > 0 && <div className={\`timer-pill \${expired ? "timer-expired" : ""}\`}><span>◷</span>{formatTime(remaining)}{expired ? " · زمان تمام شد" : ""}</div>}
+                {exam.duration_minutes > 0 && <div className={`timer-pill ${expired ? "timer-expired" : ""}`}><span>◷</span>{formatTime(remaining)}{expired ? " · زمان تمام شد" : ""}</div>}
               </div>
               <div className="exam-progress">
-                <span style={{ width: \`\${Math.min(100, (Object.keys(answers).filter((key) => answers[key]?.trim()).length / exam.questions.length) * 100)}%\` }} />
+                <span style={{ width: `${Math.min(100, (Object.keys(answers).filter((key) => answers[key]?.trim()).length / exam.questions.length) * 100)}%` }} />
               </div>
               {exam.questions.map((question, index) => (
                 <article className="take-question" key={question.id}>
@@ -182,7 +182,7 @@ export default function TakeExamPage() {
                   {question.type === "mcq" ? (
                     <div className="take-options">
                       {question.options.map((option, optionIndex) => (
-                        <label className={\`take-option \${answers[question.id] === option ? "chosen" : ""}\`} key={optionIndex}>
+                        <label className={`take-option ${answers[question.id] === option ? "chosen" : ""}`} key={optionIndex}>
                           <input type="radio" name={question.id} value={option} checked={answers[question.id] === option} onChange={() => setAnswers((current) => ({ ...current, [question.id]: option }))} />
                           <span className="option-letter">{["الف", "ب", "ج", "د", "هـ", "و"][optionIndex] || optionIndex + 1}</span>
                           <span>{option}</span>
