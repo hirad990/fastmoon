@@ -9,7 +9,7 @@
 
 ## Render deployment (Docker + PostgreSQL)
 
-Render should use this directory as its service root, `Dockerfile` as its Dockerfile, and `/v1/health` as its HTTP health check. Set `DATABASE_URL`, `BOOTSTRAP_KEY`, `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS=https://hirad990.github.io`, and `ALLOW_BOOTSTRAP=true` in the Render dashboard. The Docker startup command runs `database/migrate.php` to create the PostgreSQL schema, then starts Apache on port 10000.
+Render should use this directory as its service root, `Dockerfile` as its Dockerfile, and `/v1/health` as its HTTP health check. Set `DATABASE_URL`, `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS=https://hirad990.github.io`, and `ALLOW_BOOTSTRAP=true` in the Render dashboard. The Docker startup command runs `database/migrate.php` to create the PostgreSQL schema, including the atomic one-time first-admin guard, then starts Apache on port 10000. The first admin can register with a name, email, and password; no setup key is needed.
 
 Render's Free Postgres database expires after 30 days. It is only suitable for a temporary test deployment, not long-term storage of assessment submissions.
 
