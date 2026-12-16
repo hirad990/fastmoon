@@ -76,27 +76,39 @@ export default function TakeExamPage() {
           setIdentityMode("account");
         }
 
-        try {
-          const savedGuestToken = window.localStorage.getItem(guestStorageKey(code));
-          const authToken = user ? (getStoredToken() || "appwrite-session") : null;
-          if (user || savedGuestToken) {
-            const response = await apiRequest<{ result: ExamResult }>(
+        const savedGuestToken = window.localStorage.getItem(guestStorageKey(code));
+        let existingResult: ExamResult | null = null;
+        if (user) {
+          try {
+            const accountResult = await apiRequest<{ result: ExamResult }>(
               `/public/${encodeURIComponent(code)}/result`,
-              {
-                headers: user ? {} : { "x-fastmoon-guest-token": savedGuestToken || "" },
-              },
-              authToken,
+              {},
+              getStoredToken() || "appwrite-session",
             );
-            if (!active) return;
-            if (response?.result) {
-              setResult(response.result);
-              setName(response.result.full_name || user?.name || "");
-              setStage("submitted");
-              return;
-            }
+            existingResult = accountResult?.result || null;
+            if (existingResult) setIdentityMode("account");
+          } catch {
+            // The account may not have submitted this exam yet.
           }
-        } catch {
-          // No saved result for this account/browser; let the participant start a new attempt.
+        }
+        if (!existingResult && savedGuestToken) {
+          try {
+            const guestResult = await apiRequest<{ result: ExamResult }>(
+              `/public/${encodeURIComponent(code)}/result`,
+              { headers: { "x-fastmoon-guest-token": savedGuestToken } },
+            );
+            existingResult = guestResult?.result || null;
+            if (existingResult) setIdentityMode("guest");
+          } catch {
+            // No saved result for this browser; let the participant start a new attempt.
+          }
+        }
+        if (!active) return;
+        if (existingResult) {
+          setResult(existingResult);
+          setName(existingResult.full_name || user?.name || "");
+          setStage("submitted");
+          return;
         }
         if (active) setStage("identity");
       } catch (reason) {
