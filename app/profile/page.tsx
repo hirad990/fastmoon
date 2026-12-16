@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { account } from "@/lib/appwrite";
+import { apiRequest, getStoredToken } from "@/lib/api";
 import { getSessionUser, logoutSession, notifyAuthChanged } from "@/lib/auth";
-import { getFastMoonRole, getRoleDescription, getRoleLabel, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
+import { getFastMoonRole, getRoleDescription, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
 import { GravatarAvatar } from "@/components/gravatar-avatar";
 
 export default function ProfilePage() {
@@ -17,6 +18,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [results, setResults] = useState<Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}>>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -31,6 +33,12 @@ export default function ProfilePage() {
       setName(current.name || "");
       setBio(typeof current.prefs?.bio === "string" ? current.prefs.bio : "");
       setRole(getFastMoonRole(current));
+      try {
+        const history = await apiRequest<{results?: Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}>}>("/me/results", {}, getStoredToken() || "appwrite-session");
+        if (active) setResults(Array.isArray(history.results) ? history.results : []);
+      } catch {
+        if (active) setResults([]);
+      }
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -96,9 +104,9 @@ export default function ProfilePage() {
             <p>{user.email}</p>
             <a className="gravatar-hint" href="https://gravatar.com" target="_blank" rel="noopener noreferrer">تصویر این حساب از Gravatar و بر اساس ایمیل بالا نمایش داده می‌شود.</a>
             <span className={"role-badge role-" + role}>
-              <i className="fa-solid fa-shield-halved" aria-hidden="true" /> {getRoleLabel(role)}
+              <i className="fa-solid fa-shield-halved" aria-hidden="true" /> {role === "admin" || role === "support" ? getRoleLabel(role) : getAccountTypeLabel(getFastMoonAccountType(user))}
             </span>
-            <p className="role-description">{getRoleDescription(role)}</p>
+            <p className="role-description">{role === "admin" || role === "support" ? getRoleDescription(role) : getFastMoonAccountType(user) === "exam_maker" ? "حساب آزمون‌ساز؛ می‌توانی آزمون‌های خودت را بسازی و مدیریت کنی." : "حساب شرکت‌کننده؛ می‌توانی آزمون بدهی و سوابق نمره‌هایت را اینجا ببینی."}</p>
             <div className="profile-summary-links">
               <Link href="/support/"><i className="fa-solid fa-headset" aria-hidden="true" /> مرکز پشتیبانی</Link>
               <button type="button" onClick={signOut}><i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /> خروج از حساب</button>
@@ -134,6 +142,32 @@ export default function ProfilePage() {
               <i className="fa-solid fa-lock" aria-hidden="true" />
               <span>نقش حساب از Appwrite Labels خوانده می‌شود و توسط خود کاربر قابل تغییر نیست.</span>
             </div>
+          </section>
+          <section className="panel profile-results-panel">
+            <div className="panel-heading">
+              <div><span className="overline">MY EXAM HISTORY</span><h2>سوابق آزمون‌های من</h2></div>
+              <span className="count-bubble">{results.length}</span>
+            </div>
+            {results.length === 0 ? (
+              <div className="profile-results-empty">
+                <i className="fa-solid fa-clipboard-list" aria-hidden="true" />
+                <p>هنوز نتیجه‌ای با این حساب ثبت نشده است.</p>
+              </div>
+            ) : (
+              <div className="profile-results-list">
+                {results.map((item) => (
+                  <article className="profile-result-row" key={item.id}>
+                    <div className="profile-result-info">
+                      <strong>{item.exam_title}</strong>
+                      <small>{new Date(item.submitted_at).toLocaleString("fa-IR")}</small>
+                      <span className={"result-status result-" + item.status}>{item.status === "pending_review" ? "در انتظار بررسی" : item.status === "reviewed" ? "نهایی‌شده" : "ارزیابی خودکار"}</span>
+                    </div>
+                    <div className="profile-result-score"><strong>{item.score}</strong><small>از {item.max_score}</small></div>
+                    {item.slug && <Link href={"/exam/?code=" + encodeURIComponent(item.slug)} aria-label={"باز کردن نتیجه " + item.exam_title}><i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" /></Link>}
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </div>
