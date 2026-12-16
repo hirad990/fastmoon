@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest, clearToken, getStoredToken } from "@/lib/api";
+import { account } from "@/lib/appwrite";
 import type { ExamQuestion, ExamSummary, QuestionType, SubmissionSummary } from "@/lib/types";
 
 const initialQuestion = (): ExamQuestion => ({ type: "mcq", prompt: "", options: ["گزینه اول", "گزینه دوم", "گزینه سوم", "گزینه چهارم"], correct_answer: "گزینه اول", points: 1, required: true });
@@ -80,7 +81,7 @@ export default function DashboardPage() {
     }).finally(() => setLoading(false));
   }, [loadExams, router]);
 
-  function updateQuestion(index: number, patch: Partial<ExamQuestion>) {
+  async function logout() {\n    try { await account.deleteSession({ sessionId: "current" }); } catch { /* Session may already be expired. */ }\n    clearToken();\n    router.replace("/login/");\n  }\n\n  function updateQuestion(index: number, patch: Partial<ExamQuestion>) {
     setQuestions((current) => current.map((question, i) => i === index ? { ...question, ...patch } : question));
   }
 
@@ -142,7 +143,7 @@ export default function DashboardPage() {
   return (
     <section className="dashboard-section">
       <div className="container dashboard-container">
-        <div className="dashboard-heading"><div><div className="eyebrow eyebrow-muted">FASTMOON / DASHBOARD</div><h1>پنل مدیریت <span>آزمون‌ها</span></h1><p>آزمون تازه بساز، آن را منتشر کن و پاسخ‌ها را در همین‌جا بررسی کن.</p></div><button className="button button-quiet" onClick={() => { clearToken(); router.replace("/login/"); }}>خروج از حساب ↗</button></div>
+        <div className="dashboard-heading"><div><div className="eyebrow eyebrow-muted">FASTMOON / DASHBOARD</div><h1>پنل مدیریت <span>آزمون‌ها</span></h1><p>آزمون تازه بساز، آن را منتشر کن و پاسخ‌ها را در همین‌جا بررسی کن.</p></div><button className="button button-quiet" onClick={logout}>خروج از حساب ↗</button></div>
         {error && <div className={error.includes("کپی شد") ? "form-success" : "form-alert"} role="status">{error}<button onClick={() => setError("")}>×</button></div>}
         <div className="dashboard-grid">
           <section className="panel create-panel">
