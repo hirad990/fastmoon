@@ -1,4 +1,4 @@
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://fastmoon-api-89hx.onrender.com/v1").replace(/\/+$/, "");
+import { account, functions, APPWRITE_FUNCTION_ID } from "@/lib/appwrite";
 
 export class ApiError extends Error {
   status: number;
@@ -14,32 +14,53 @@ export async function apiRequest<T>(
   options: RequestInit = {},
   token?: string | null,
 ): Promise<T> {
-  if (!API_BASE) {
-    throw new ApiError("آدرس API تنظیم نشده است. متغیر NEXT_PUBLIC_API_BASE_URL را در تنظیمات Build قرار بده.");
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const functionPath = `/v1${cleanPath}`;
+  const method = (options.method || "GET").toUpperCase();
+  const body = typeof options.body === "string"
+    ? options.body
+    : options.body == null
+      ? ""
+      : JSON.stringify(options.body);
+  const headers: Record<string, string> = {};
+  new Headers(options.headers).forEach((value, key) => { headers[key] = value; });
+
+  if (token) {
+    try {
+      const sessionJwt = await account.createJWT();
+      headers["x-fastmoon-jwt"] = sessionJwt.jwt;
+    } catch {
+      throw new ApiError("نشست ورود منقضی شده است؛ دوباره وارد شو.", 401);
+    }
   }
 
-  const headers = new Headers(options.headers);
-  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  headers.set("Accept", "application/json");
-
-  let response: Response;
+  let execution;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...options, headers, cache: "no-store" });
-  } catch {
-    throw new ApiError("ارتباط با سرور برقرار نشد. آدرس API و تنظیمات CORS را بررسی کن.");
+    execution = await functions.createExecution({
+      functionId: APPWRITE_FUNCTION_ID,
+      body,
+      path: functionPath,
+      method,
+      headers,
+    });
+  } catch (reason) {
+    const message = reason instanceof Error ? reason.message : "ارتباط با Appwrite برقرار نشد.";
+    throw new ApiError(message);
   }
 
-  const payload = await response.json().catch(() => null) as {
-    data?: T;
-    error?: { message?: string } | string;
-  } | null;
+  const status = execution.responseStatusCode || 200;
+  let payload: { data?: T; error?: { message?: string } | string } | null = null;
+  try {
+    payload = JSON.parse(execution.responseBody || "null");
+  } catch {
+    throw new ApiError("پاسخ سرور قابل‌خواندن نیست.", status);
+  }
 
-  if (!response.ok) {
+  if (status < 200 || status >= 300) {
     const message = typeof payload?.error === "string"
       ? payload.error
-      : payload?.error?.message || `درخواست ناموفق بود (${response.status})`;
-    throw new ApiError(message, response.status);
+      : payload?.error?.message || `درخواست ناموفق بود (${status})`;
+    throw new ApiError(message, status);
   }
 
   return (payload?.data ?? payload) as T;
@@ -47,13 +68,14 @@ export async function apiRequest<T>(
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem("fastmoon_token");
+  return window.localStorage.getItem("fastmoon_appwrite_session");
 }
 
-export function saveToken(token: string): void {
-  window.localStorage.setItem("fastmoon_token", token);
+export function saveToken(_token = "appwrite-session"): void {
+  window.localStorage.setItem("fastmoon_appwrite_session", "appwrite-session");
 }
 
 export function clearToken(): void {
-  window.localStorage.removeItem("fastmoon_token");
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem("fastmoon_appwrite_session");
 }
