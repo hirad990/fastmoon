@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="168" viewBox="0 0 680 168" fill="none" role="img" aria-labelledby="title">
+  <title id="title">FastMoon</title>
+  <defs><linearGradient id="word" x1="192" y1="22" x2="602" y2="144" gradientUnits="userSpaceOnUse"><stop stop-color="#1A2A5D"/><stop offset="1" stop-color="#526DCA"/></linearGradient><linearGradient id="crescent" x1="28" y1="18" x2="150" y2="148" gradientUnits="userSpaceOnUse"><stop stop-color="#92B6FF"/><stop offset="1" stop-color="#344EAA"/></linearGradient></defs>
+  <rect x="4" y="4" width="160" height="160" rx="43" fill="#101A3A"/>
+  <path d="M108 38C96 29 81 26 66 29C30 37 8 71 15 107C22 143 57 167 93 160C119 155 139 135 145 110C137 124 122 134 105 135C73 137 47 111 50 79C52 54 77 36 103 38C105 38 107 38 108 38Z" fill="url(#crescent)"/>
+  <path d="M126 17L132 34L149 40L132 47L126 64L119 47L102 40L119 34L126 17Z" fill="#F2CD7B"/>
+  <text x="190" y="112" fill="url(#word)" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="750" letter-spacing="-3">FastMoon</text>
+  <text x="195" y="146" fill="#7581A3" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="4.2">ASSESSMENT PLATFORM</text>
+</svg>

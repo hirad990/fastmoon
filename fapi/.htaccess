@@ -1,0 +1,9 @@
+Options -Indexes
+RewriteEngine On
+
+# Never expose configuration, SQL schema, or PHP source folders.
+RewriteRule ^(?:config(?:\.example)?\.php|database/|src/|README\.md)$ - [F,L,NC]
+
+# Friendly API path: https://api.example.com/fapi/v1/...
+RewriteRule ^v1(?:/.*)?$ public/index.php [QSA,L]
+RewriteRule ^$ public/ [L]

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+fapi/config.php
+fapi/.env
+*.log
+.DS_Store
+Thumbs.db

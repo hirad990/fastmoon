@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">FastMoon brand icon</title>
+  <desc id="desc">A forward-moving crescent moon with a precise orbit and a small star, in deep indigo, ultramarine and warm gold.</desc>
+  <defs>
+    <linearGradient id="bg" x1="112" y1="96" x2="920" y2="944" gradientUnits="userSpaceOnUse"><stop stop-color="#101A3A"/><stop offset="1" stop-color="#273A78"/></linearGradient>
+    <linearGradient id="moon" x1="280" y1="240" x2="750" y2="800" gradientUnits="userSpaceOnUse"><stop stop-color="#F8FCFF"/><stop offset=".48" stop-color="#DCE9FF"/><stop offset="1" stop-color="#8EAFFF"/></linearGradient>
+    <linearGradient id="gold" x1="626" y1="186" x2="846" y2="426" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1B6"/><stop offset="1" stop-color="#E8B75A"/></linearGradient>
+    <linearGradient id="trail" x1="110" y1="616" x2="557" y2="616" gradientUnits="userSpaceOnUse"><stop stop-color="#7AB8FF" stop-opacity=".12"/><stop offset="1" stop-color="#7AB8FF"/></linearGradient>
+    <filter id="shadow" x="188" y="170" width="672" height="704" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="24"/></filter>
+    <clipPath id="round"><rect x="32" y="32" width="960" height="960" rx="250"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect x="32" y="32" width="960" height="960" rx="250" fill="url(#bg)"/>
+    <circle cx="548" cy="506" r="294" fill="#8DAEFF" opacity=".1" filter="url(#shadow)"/>
+    <path d="M94 668H350" stroke="url(#trail)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M144 724H382" stroke="url(#trail)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M214 778H410" stroke="url(#trail)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M644 238C586 193 512 174 438 188C260 221 150 390 183 568C216 747 388 865 566 832C690 809 788 712 815 590C777 658 706 705 623 711C463 722 331 591 344 431C354 306 479 216 610 230C623 231 635 234 644 238Z" fill="url(#moon)"/>
+    <path d="M644 238C586 193 512 174 438 188C260 221 150 390 183 568C216 747 388 865 566 832C690 809 788 712 815 590C777 658 706 705 623 711C463 722 331 591 344 431C354 306 479 216 610 230C623 231 635 234 644 238Z" stroke="#FFFFFF" stroke-opacity=".44" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M759 178L783 239L844 263L783 287L759 348L735 287L674 263L735 239L759 178Z" fill="url(#gold)"/>
+    <circle cx="836" cy="433" r="12" fill="#F8D989"/>
+    <circle cx="247" cy="322" r="8" fill="#C8DCFF" opacity=".9"/>
+    <circle cx="690" cy="805" r="7" fill="#C8DCFF" opacity=".72"/>
+    <path d="M102 570C178 570 222 570 286 570" stroke="#82B6FF" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+  </g>
+</svg>
