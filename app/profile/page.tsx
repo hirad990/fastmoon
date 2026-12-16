@@ -19,6 +19,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [results, setResults] = useState<Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}>>([]);
+  const [historyError, setHistoryError] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -34,10 +35,19 @@ export default function ProfilePage() {
       setBio(typeof current.prefs?.bio === "string" ? current.prefs.bio : "");
       setRole(getFastMoonRole(current));
       try {
-        const history = await apiRequest<{results?: Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}>}>("/me/results", {}, getStoredToken() || "appwrite-session");
-        if (active) setResults(Array.isArray(history.results) ? history.results : []);
-      } catch {
-        if (active) setResults([]);
+        const history = await apiRequest<unknown>("/me/results", {}, getStoredToken() || "appwrite-session");
+        const root = history && typeof history === "object" ? history as Record<string, unknown> : {};
+        const nested = root.data && typeof root.data === "object" ? root.data as Record<string, unknown> : {};
+        const rows = root.results ?? root.submissions ?? root.rows ?? nested.results ?? nested.submissions ?? nested.rows;
+        if (active) {
+          setResults(Array.isArray(rows) ? rows as Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}> : []);
+          setHistoryError(Array.isArray(rows) ? "" : "پاسخ سرور قالب سوابق را نداشت. صفحه را تازه‌سازی کن؛ اگر ادامه داشت، خطای API را بررسی می‌کنیم.");
+        }
+      } catch (reason) {
+        if (active) {
+          setResults([]);
+          setHistoryError(reason instanceof Error ? reason.message : "دریافت سوابق از سرور ناموفق بود.");
+        }
       }
     }).finally(() => {
       if (active) setLoading(false);
@@ -148,6 +158,7 @@ export default function ProfilePage() {
               <div><span className="overline">MY EXAM HISTORY</span><h2>سوابق آزمون‌های من</h2></div>
               <span className="count-bubble">{results.length}</span>
             </div>
+            {historyError && <div className="form-alert" role="alert">{historyError}</div>}
             {results.length === 0 ? (
               <div className="profile-results-empty">
                 <i className="fa-solid fa-clipboard-list" aria-hidden="true" />
