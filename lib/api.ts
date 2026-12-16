@@ -15,8 +15,8 @@ export async function apiRequest<T>(
   options: RequestInit = {},
   token?: string | null,
 ): Promise<T> {
-  const cleanPath = path.startsWith("/") ? path : \`/\${path}\`;
-  const functionPath = \`/v1\${cleanPath}\`;
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const functionPath = `/v1${cleanPath}`;
   const method = (options.method || "GET").toUpperCase() as ExecutionMethod;
   const body = typeof options.body === "string"
     ? options.body
@@ -62,7 +62,7 @@ export async function apiRequest<T>(
     if (status === 401 && token) clearToken();
     const message = typeof payload?.error === "string"
       ? payload.error
-      : payload?.error?.message || \`درخواست ناموفق بود (\${status})\`;
+      : payload?.error?.message || `درخواست ناموفق بود (${status})`;
     throw new ApiError(message, status);
   }
 
