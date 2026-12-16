@@ -9,6 +9,67 @@ import { getSessionUser, logoutSession, notifyAuthChanged } from "@/lib/auth";
 import { getFastMoonRole, getRoleDescription, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
 import { GravatarAvatar } from "@/components/gravatar-avatar";
 
+type ExamHistoryItem = { id: string; exam_id: string; exam_title: string; slug: string; score: number; max_score: number; status: string; submitted_at: string };
+
+function extractExamHistory(value: unknown, depth = 0, seen = new Set<object>()): ExamHistoryItem[] | null {
+  if (depth > 7 || value == null) return null;
+  if (typeof value === "string") {
+    try { return extractExamHistory(JSON.parse(value) as unknown, depth + 1, seen); }
+    catch { return null; }
+  }
+  if (typeof value !== "object") return null;
+  if (seen.has(value)) return null;
+  seen.add(value);
+
+  const isHistoryRow = (item: unknown): item is ExamHistoryItem => {
+    if (!item || typeof item !== "object") return false;
+    const row = item as Record<string, unknown>;
+    return typeof (row.id ?? row.$id) === "string" && (typeof row.exam_id === "string" || typeof row.exam_title === "string");
+  };
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) return [];
+    if (value.some(isHistoryRow)) return value.filter(isHistoryRow).map((row) => ({
+      ...row,
+      id: String(row.id ?? (row as unknown as Record<string, unknown>).$id ?? ""),
+      exam_id: String(row.exam_id ?? ""),
+      exam_title: String(row.exam_title ?? "آزمون"),
+      slug: String(row.slug ?? ""),
+      score: Number(row.score ?? 0),
+      max_score: Number(row.max_score ?? 0),
+      status: String(row.status ?? ""),
+      submitted_at: String(row.submitted_at ?? ""),
+    }));
+    for (const item of value) {
+      const found = extractExamHistory(item, depth + 1, seen);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  for (const key of ["results", "submissions", "rows", "items", "documents"]) {
+    const candidate = record[key];
+    if (Array.isArray(candidate)) {
+      if (candidate.length === 0) return [];
+      if (candidate.some(isHistoryRow)) return extractExamHistory(candidate, depth + 1, seen);
+    }
+    if (candidate && typeof candidate === "object") {
+      const found = extractExamHistory(candidate, depth + 1, seen);
+      if (found) return found;
+    }
+  }
+  for (const key of ["data", "result", "payload", "body", "response", "responseBody"]) {
+    const found = extractExamHistory(record[key], depth + 1, seen);
+    if (found) return found;
+  }
+  for (const nested of Object.values(record)) {
+    const found = extractExamHistory(nested, depth + 1, seen);
+    if (found) return found;
+  }
+  return null;
+}
+
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<FastMoonUser | null>(null);
@@ -36,20 +97,17 @@ export default function ProfilePage() {
       setRole(getFastMoonRole(current));
       try {
         const history = await apiRequest<unknown>("/me/results", {}, getStoredToken() || "appwrite-session");
-        const root = history && typeof history === "object" ? history as Record<string, unknown> : {};
-        const nested = root.data && typeof root.data === "object" ? root.data as Record<string, unknown> : {};
-        const rows = root.results ?? root.submissions ?? root.rows ?? nested.results ?? nested.submissions ?? nested.rows;
+        const rows = extractExamHistory(history);
         if (active) {
-          setResults(Array.isArray(rows) ? rows as Array<{id:string;exam_id:string;exam_title:string;slug:string;score:number;max_score:number;status:string;submitted_at:string}> : []);
-          setHistoryError(Array.isArray(rows) ? "" : "پاسخ سرور قالب سوابق را نداشت. صفحه را تازه‌سازی کن؛ اگر ادامه داشت، خطای API را بررسی می‌کنیم.");
+          setResults(rows ?? []);
+          setHistoryError(rows === null ? "پاسخ API دریافت شد، اما هیچ آرایهٔ سوابق قابل‌شناسایی در آن نبود." : "");
         }
       } catch (reason) {
         if (active) {
           setResults([]);
           setHistoryError(reason instanceof Error ? reason.message : "دریافت سوابق از سرور ناموفق بود.");
         }
-      }
-    }).finally(() => {
+      }.finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
