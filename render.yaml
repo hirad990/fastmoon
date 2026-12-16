@@ -16,8 +16,6 @@ services:
           property: connectionString
       - key: ALLOWED_ORIGINS
         value: https://hirad990.github.io
-      - key: BOOTSTRAP_KEY
-        generateValue: true
       - key: PHONE_ENCRYPTION_KEY
         generateValue: true
       - key: NATIONAL_ID_HMAC_KEY
