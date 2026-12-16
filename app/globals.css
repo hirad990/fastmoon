@@ -5,7 +5,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@100..900&display=swap');
 :root {
   color-scheme: light;
   --bg: #f7f8fc;
@@ -50,7 +50,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.8; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
