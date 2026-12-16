@@ -23,7 +23,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     let active = true;
-    getSessionUser().then((current) => {
+    getSessionUser().then(async (current) => {
       if (!active) return;
       if (!current) {
         router.replace("/login/");
