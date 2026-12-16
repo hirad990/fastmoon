@@ -11,7 +11,8 @@ Admin routes require `Authorization: Bearer <token>`. Tokens are opaque random v
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | GET | `/health` | Public | API and database health |
-| POST | `/auth/bootstrap` | Public, one time | Create the first admin using `setup_key`, `name`, `email`, `password` |
+| GET | `/auth/status` | Public | Check whether first-admin registration is available |
+| POST | `/auth/bootstrap` | Public, one time | Create the first admin using `name`, `email`, `password` (once only) |
 | POST | `/auth/login` | Public | Login with `email`, `password` |
 | POST | `/auth/logout` | Admin | Revoke the current bearer token |
 | GET | `/me` | Admin | Current administrator |
