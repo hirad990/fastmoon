@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { account } from "@/lib/appwrite";
 import { clearToken, saveToken } from "@/lib/api";
-import { getFastMoonRole, getRoleLabel, type FastMoonUser } from "@/lib/roles";
+import { getFastMoonRole, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, getAccountHomePath, type FastMoonUser } from "@/lib/roles";
 import { GravatarAvatar } from "@/components/gravatar-avatar";
 
 export function SiteHeader() {
@@ -70,11 +70,11 @@ export function SiteHeader() {
             <i className={theme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun"} aria-hidden="true" />
           </button>
           {user ? (
-            <Link className="header-account" href="/profile/" aria-label="مشاهده پروفایل">
+            <Link className="header-account" href={getAccountHomePath(user)} aria-label="مشاهده فضای حساب">
               <GravatarAvatar className="account-avatar" email={user.email} name={user.name} size={80} />
               <span className="account-meta">
                 <strong>{user.name || "حساب من"}</strong>
-                <small>{getRoleLabel(getFastMoonRole(user))}</small>
+                <small>{getFastMoonRole(user) === "admin" ? getRoleLabel("admin") : getAccountTypeLabel(getFastMoonAccountType(user))}</small>
               </span>
               <i className="fa-solid fa-chevron-left account-chevron" aria-hidden="true" />
             </Link>
