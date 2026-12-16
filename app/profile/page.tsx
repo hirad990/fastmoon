@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { account } from "@/lib/appwrite";
 import { apiRequest, getStoredToken } from "@/lib/api";
 import { getSessionUser, logoutSession, notifyAuthChanged } from "@/lib/auth";
-import { getFastMoonRole, getRoleDescription, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, getAccountHomePath, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
+import { getFastMoonRole, getRoleDescription, getRoleLabel, getFastMoonAccountType, getAccountTypeLabel, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
 import { GravatarAvatar } from "@/components/gravatar-avatar";
 
 export default function ProfilePage() {
@@ -94,7 +94,7 @@ export default function ProfilePage() {
             <h1>پروفایل <span>من</span></h1>
             <p>اطلاعات نمایشی حساب و نقش دسترسی خودت را مدیریت کن.</p>
           </div>
-          <Link className="button button-quiet" href={getAccountHomePath(user)}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {getFastMoonAccountType(user) === "exam_maker" ? "ورود به پنل آزمون‌ساز" : "فضای کاربری"}</Link>
+          <Link className="button button-quiet" href={getFastMoonAccountType(user) === "exam_maker" ? "/dashboard/" : "/"}><i className="fa-solid fa-arrow-left" aria-hidden="true" /> {getFastMoonAccountType(user) === "exam_maker" ? "پنل آزمون‌ساز" : "بازگشت به خانه"}</Link>
         </div>
 
         <div className="profile-grid">
