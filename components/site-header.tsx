@@ -55,7 +55,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand" aria-label="فست‌مون، صفحه اصلی">
-          <span className="brand-mark"><img src={\`\${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg\`} alt="" /></span>
+          <span className="brand-mark"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/fastmoon-icon.svg`} alt="" /></span>
           <span className="brand-copy"><strong>FastMoon</strong><small>سامانه انتشار آزمون</small></span>
         </Link>
         <nav className="main-nav" aria-label="ناوبری اصلی">
