@@ -86,9 +86,9 @@ The API requires PHP 8.1+, MySQL 8.0+ with PDO MySQL for shared hosting, or Post
 5. Upload the `fapi` folder to your PHP host.
 6. Prefer setting the API document root to `fapi/public`. If your shared host cannot set a custom document root, the included `fapi/.htaccess` also maps `/fapi/v1/*` to the public API entry point and blocks access to private folders.
 7. Check `https://your-api-host/v1/health` (or `https://your-domain.example/fapi/v1/health`).
-8. Open `/login/?mode=setup` on the website and create the first administrator using the bootstrap key configured in `config.php`.
+8. Open `/login/?mode=setup` on the website and create the first administrator with a name, email, and password. No setup key is needed; the database allows this first-admin registration exactly once.
 
-The bootstrap endpoint automatically refuses to create another administrator once the first account exists. Disable `allow_bootstrap` after the initial setup.
+The first-admin endpoint uses a database lock and a permanent one-time claim, so simultaneous requests cannot create competing initial admins. Disable `allow_bootstrap` after the initial setup.
 
 ## GitHub Pages deployment
 
@@ -101,7 +101,7 @@ Push to `main` or run the workflow manually from the Actions tab. The PHP API is
 
 ## Render API deployment
 
-The PHP API runs as a Docker Web Service using `fapi/Dockerfile`. The container exposes port 10000, installs PDO PostgreSQL and mbstring, and applies the idempotent PostgreSQL schema at startup. Configure `DATABASE_URL`, `BOOTSTRAP_KEY`, `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS` (`https://hirad990.github.io`) and `ALLOW_BOOTSTRAP` in Render. The database URL should be the internal PostgreSQL URL from the same Render region.
+The PHP API runs as a Docker Web Service using `fapi/Dockerfile`. The container exposes port 10000, installs PDO PostgreSQL and mbstring, and applies the idempotent PostgreSQL schema at startup. Configure `DATABASE_URL`, `PHONE_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_KEY`, `ALLOWED_ORIGINS` (`https://hirad990.github.io`) and `ALLOW_BOOTSTRAP` in Render. The database URL should be the internal PostgreSQL URL from the same Render region.
 
 **Free-tier warning:** Render Free Postgres expires 30 days after creation and the data is deleted after the additional grace period unless upgraded. Do not use a free expiring database for real exam submissions or long-term records.
 
