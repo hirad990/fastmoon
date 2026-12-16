@@ -366,3 +366,90 @@
     transition: none;
   }
 }
+
+/* Quiet hover: keep every surface in place; only shade its fill slightly. */
+:root {
+  --hover-dim: 6%;
+}
+:root[data-theme="dark"] {
+  --hover-dim: 5%;
+}
+
+/* Raised cards and interactive tiles must not lift or glow on hover. */
+.button:hover,
+.mini-action:hover,
+.theme-toggle:hover,
+.header-account:hover,
+.profile-summary-links a:hover,
+.profile-summary-links button:hover,
+.profile-result-row > a:hover,
+.account-type-card:hover,
+.take-identity-card:hover,
+.take-option:hover,
+.feature-card:hover {
+  transform: none !important;
+  box-shadow:
+    0 4px 0 var(--press-edge, var(--tactile-edge)),
+    0 7px 12px var(--tactile-shadow) !important;
+}
+
+/* Keep the original border and text color; darken only the background. */
+.button-quiet:hover,
+.button-outline:hover,
+.button-light:hover,
+.theme-toggle:hover,
+.header-account:hover,
+.profile-summary-links a:hover,
+.profile-summary-links button:hover,
+.profile-result-row > a:hover,
+.account-type-card:hover:not(.selected),
+.take-identity-card:hover:not(.selected),
+.take-option:hover:not(.chosen),
+.feature-card:hover,
+.mini-action:hover:not(.mini-primary) {
+  background-color: color-mix(in srgb, var(--surface) calc(100% - var(--hover-dim)), black) !important;
+}
+
+.button-quiet:hover { border-color: var(--line) !important; }
+.button-outline:hover { border-color: var(--line-strong) !important; }
+.header-account:hover,
+.feature-card:hover,
+.mini-action:hover { border-color: var(--line) !important; }
+.mini-action:hover:not(.mini-primary) { color: var(--muted) !important; }
+.profile-summary-links a:hover,
+.profile-summary-links button:hover { color: var(--muted) !important; }
+
+/* Accent surfaces retain their accent while becoming just a little darker. */
+.account-type-card.selected:hover,
+.take-identity-card.selected:hover,
+.take-option.chosen:hover,
+.mini-primary:hover {
+  background-color: color-mix(in srgb, var(--primary-soft) calc(100% - var(--hover-dim)), black) !important;
+}
+
+.button-primary:hover {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, #536bd5 calc(100% - var(--hover-dim)), black),
+    color-mix(in srgb, #394fae calc(100% - var(--hover-dim)), black)
+  ) !important;
+  box-shadow:
+    0 4px 0 var(--press-edge, var(--tactile-primary-edge)),
+    0 7px 12px var(--tactile-shadow) !important;
+}
+:root[data-theme="dark"] .button-primary:hover {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, #a5b3ff calc(100% - var(--hover-dim)), black),
+    color-mix(in srgb, #7d92f4 calc(100% - var(--hover-dim)), black)
+  ) !important;
+}
+
+/* Hover never changes the press depth; only :active compresses it. */
+.account-type-card.selected:hover,
+.take-identity-card.selected:hover,
+.take-option.chosen:hover {
+  box-shadow:
+    0 3px 0 var(--press-edge),
+    0 6px 10px var(--tactile-shadow) !important;
+}
