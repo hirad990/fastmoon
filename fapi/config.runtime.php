@@ -8,7 +8,6 @@ return [
     ],
     'app' => [
         'allowed_origins' => $origins,
-        'bootstrap_key' => (string)(getenv('BOOTSTRAP_KEY') ?: ''),
         'phone_encryption_key' => (string)(getenv('PHONE_ENCRYPTION_KEY') ?: ''),
         'national_id_hmac_key' => (string)(getenv('NATIONAL_ID_HMAC_KEY') ?: ''),
         'token_ttl_days' => 30,
