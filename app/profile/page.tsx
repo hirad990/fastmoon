@@ -107,7 +107,7 @@ export default function ProfilePage() {
           setResults([]);
           setHistoryError(reason instanceof Error ? reason.message : "دریافت سوابق از سرور ناموفق بود.");
         }
-      }.finally(() => {
+    }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
