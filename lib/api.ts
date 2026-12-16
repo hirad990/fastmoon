@@ -40,6 +40,7 @@ export async function apiRequest<T>(
   try {
     execution = await functions.createExecution({
       functionId: APPWRITE_FUNCTION_ID,
+      async: false,
       body,
       xpath: functionPath,
       method,
