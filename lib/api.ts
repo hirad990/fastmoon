@@ -1,3 +1,4 @@
+import { ExecutionMethod } from "appwrite";
 import { account, functions, APPWRITE_FUNCTION_ID } from "@/lib/appwrite";
 
 export class ApiError extends Error {
@@ -16,7 +17,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const functionPath = `/v1${cleanPath}`;
-  const method = (options.method || "GET").toUpperCase() as "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
+  const method = (options.method || "GET").toUpperCase() as ExecutionMethod;
   const body = typeof options.body === "string"
     ? options.body
     : options.body == null
