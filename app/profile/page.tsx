@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { account } from "@/lib/appwrite";
 import { getSessionUser, logoutSession, notifyAuthChanged } from "@/lib/auth";
 import { getFastMoonRole, getRoleDescription, getRoleLabel, type FastMoonRole, type FastMoonUser } from "@/lib/roles";
+import { GravatarAvatar } from "@/components/gravatar-avatar";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -90,9 +91,10 @@ export default function ProfilePage() {
 
         <div className="profile-grid">
           <aside className="panel profile-summary">
-            <div className="profile-avatar"><i className="fa-solid fa-user" aria-hidden="true" /></div>
+            <GravatarAvatar className="profile-avatar" email={user.email} name={user.name} size={180} />
             <h2>{user.name || "کاربر FastMoon"}</h2>
             <p>{user.email}</p>
+            <a className="gravatar-hint" href="https://gravatar.com" target="_blank" rel="noopener noreferrer">تصویر این حساب از Gravatar و بر اساس ایمیل بالا نمایش داده می‌شود.</a>
             <span className={"role-badge role-" + role}>
               <i className="fa-solid fa-shield-halved" aria-hidden="true" /> {getRoleLabel(role)}
             </span>
