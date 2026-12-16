@@ -81,7 +81,13 @@ export default function DashboardPage() {
     }).finally(() => setLoading(false));
   }, [loadExams, router]);
 
-  async function logout() {\n    try { await account.deleteSession({ sessionId: "current" }); } catch { /* Session may already be expired. */ }\n    clearToken();\n    router.replace("/login/");\n  }\n\n  function updateQuestion(index: number, patch: Partial<ExamQuestion>) {
+  async function logout() {
+    try { await account.deleteSession({ sessionId: "current" }); } catch { /* Session may already be expired. */ }
+    clearToken();
+    router.replace("/login/");
+  }
+
+  function updateQuestion(index: number, patch: Partial<ExamQuestion>) {
     setQuestions((current) => current.map((question, i) => i === index ? { ...question, ...patch } : question));
   }
 
