@@ -764,3 +764,113 @@ select:active {
     transition: none !important;
   }
 }
+
+
+/* Google OAuth sign-in and post-login account selection */
+.auth-social-login {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.button-google {
+  color: #202124;
+  background: #fff;
+  border-color: #dadce0;
+  gap: 12px;
+}
+.button-google i {
+  color: #4285f4;
+  font-size: 16px;
+}
+.button-google:hover {
+  color: #202124;
+  background: #f8faff !important;
+  border-color: #c9d4f1 !important;
+}
+:root[data-theme="dark"] .button-google {
+  color: var(--ink);
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+}
+:root[data-theme="dark"] .button-google:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-soft) 94%, white) !important;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 8px;
+  text-align: center;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.google-account-setup {
+  display: grid;
+  gap: 15px;
+}
+.google-account-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+}
+.google-account-preview > span:last-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: right;
+}
+.google-account-preview strong {
+  color: var(--ink-strong);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.google-account-preview small {
+  color: var(--muted);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+.google-account-avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 900;
+}
+.google-account-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.google-account-avatar > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.google-account-setup .auth-card-heading {
+  margin: 3px 0 0;
+}
+@media (max-width: 760px) {
+  .auth-social-login { gap: 10px; }
+  .google-account-preview { padding: 10px; }
+}
