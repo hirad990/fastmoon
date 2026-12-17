@@ -97,7 +97,7 @@ export function SiteHeader() {
           </button>
           {user ? (
             <Link className="header-account" href={getAccountHomePath(user)} aria-label="مشاهده فضای حساب">
-              <GravatarAvatar className="account-avatar" email={user.email} name={user.name} size={80} />
+              <GravatarAvatar className="account-avatar" userId={user.$id} email={user.email} name={user.name} size={80} />
               <span className="account-meta">
                 <strong>{user.name || "حساب من"}</strong>
                 <small>{getFastMoonRole(user) !== "member" ? getRoleLabel(getFastMoonRole(user)) : getAccountTypeLabel(getFastMoonAccountType(user))}</small>
