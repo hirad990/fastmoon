@@ -76,9 +76,11 @@ export default function TakeExamPage() {
           setIdentityMode("account");
         }
 
-        const savedGuestToken = window.localStorage.getItem(guestStorageKey(code));
         let existingResult: ExamResult | null = null;
         if (user) {
+          // A signed-in account must never inherit a guest attempt from this browser.
+          // Remove this exam's guest recovery token before looking up account history.
+          window.localStorage.removeItem(guestStorageKey(code));
           try {
             const accountResult = await apiRequest<{ result: ExamResult }>(
               `/public/${encodeURIComponent(code)}/result`,
@@ -90,17 +92,19 @@ export default function TakeExamPage() {
           } catch {
             // The account may not have submitted this exam yet.
           }
-        }
-        if (!existingResult && savedGuestToken) {
-          try {
-            const guestResult = await apiRequest<{ result: ExamResult }>(
-              `/public/${encodeURIComponent(code)}/result`,
-              { headers: { "x-fastmoon-guest-token": savedGuestToken } },
-            );
-            existingResult = guestResult?.result || null;
-            if (existingResult) setIdentityMode("guest");
-          } catch {
-            // No saved result for this browser; let the participant start a new attempt.
+        } else {
+          const savedGuestToken = window.localStorage.getItem(guestStorageKey(code));
+          if (savedGuestToken) {
+            try {
+              const guestResult = await apiRequest<{ result: ExamResult }>(
+                `/public/${encodeURIComponent(code)}/result`,
+                { headers: { "x-fastmoon-guest-token": savedGuestToken } },
+              );
+              existingResult = guestResult?.result || null;
+              if (existingResult) setIdentityMode("guest");
+            } catch {
+              // No saved result for this browser; let the participant start a new attempt.
+            }
           }
         }
         if (!active) return;
