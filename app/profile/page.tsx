@@ -168,10 +168,10 @@ export default function ProfilePage() {
 
         <div className="profile-grid">
           <aside className="panel profile-summary">
-            <GravatarAvatar className="profile-avatar" email={user.email} name={user.name} size={180} />
+            <GravatarAvatar className="profile-avatar" userId={user.$id} email={user.email} name={user.name} size={180} />
             <h2>{user.name || "کاربر FastMoon"}</h2>
             <p>{user.email}</p>
-            <a className="gravatar-hint" href="https://gravatar.com" target="_blank" rel="noopener noreferrer">تصویر این حساب از Gravatar و بر اساس ایمیل بالا نمایش داده می‌شود.</a>
+            <p className="gravatar-hint">تصویر پروفایل Google در صورت وجود، به‌صورت خودکار برای این حساب نمایش داده می‌شود.</p>
             <span className={"role-badge role-" + role}>
               <i className="fa-solid fa-shield-halved" aria-hidden="true" /> {role === "admin" || role === "support" ? getRoleLabel(role) : getAccountTypeLabel(getFastMoonAccountType(user))}
             </span>

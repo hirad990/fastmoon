@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { avatars } from "@/lib/appwrite";
 
 type GravatarAvatarProps = {
+  userId?: string;
   email?: string | null;
   name?: string | null;
   size?: number;
@@ -10,10 +12,10 @@ type GravatarAvatarProps = {
 };
 
 /**
- * Displays the Gravatar associated with an email address.
- * Only a SHA-256 email hash is sent to Gravatar; the raw email stays local.
+ * Shows an Appwrite-resolved profile photo (including Google OAuth identity photos).
+ * Falls back to a privacy-preserving Gravatar URL or the user's initials.
  */
-export function GravatarAvatar({ email, name, size = 96, className }: GravatarAvatarProps) {
+export function GravatarAvatar({ userId, email, name, size = 96, className }: GravatarAvatarProps) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -21,6 +23,23 @@ export function GravatarAvatar({ email, name, size = 96, className }: GravatarAv
     let cancelled = false;
     setAvatarUrl(null);
     setFailed(false);
+
+    const safeSize = Math.min(512, Math.max(32, Math.round(size)));
+
+    if (userId) {
+      try {
+        const resolved = avatars.getPhoto({
+          userId,
+          width: safeSize,
+          height: safeSize,
+        });
+        if (!cancelled) setAvatarUrl(String(resolved));
+        return () => { cancelled = true; };
+      } catch {
+        if (!cancelled) setFailed(true);
+        return () => { cancelled = true; };
+      }
+    }
 
     const normalizedEmail = (email || "").trim().toLowerCase();
     if (!normalizedEmail || !globalThis.crypto?.subtle) return;
@@ -32,9 +51,8 @@ export function GravatarAvatar({ email, name, size = 96, className }: GravatarAv
         const hash = Array.from(new Uint8Array(hashBuffer))
           .map((byte) => byte.toString(16).padStart(2, "0"))
           .join("");
-        const safeSize = Math.min(512, Math.max(32, Math.round(size)));
         if (!cancelled) {
-          setAvatarUrl(`https://0.gravatar.com/avatar/${hash}?s=${safeSize}&d=identicon&r=g`);
+          setAvatarUrl("https://0.gravatar.com/avatar/" + hash + "?s=" + safeSize + "&d=identicon&r=g");
         }
       } catch {
         if (!cancelled) setFailed(true);
@@ -43,13 +61,13 @@ export function GravatarAvatar({ email, name, size = 96, className }: GravatarAv
 
     void digest();
     return () => { cancelled = true; };
-  }, [email, size]);
+  }, [email, name, size, userId]);
 
   const fallback = (name || email || "F").trim().charAt(0).toUpperCase() || "F";
   const showImage = Boolean(avatarUrl) && !failed;
 
   return (
-    <span className={className} role="img" aria-label={`تصویر پروفایل ${name || "کاربر"}`}>
+    <span className={className} role="img" aria-label={"تصویر پروفایل " + (name || "کاربر")}>
       {showImage ? (
         <img
           src={avatarUrl || ""}
